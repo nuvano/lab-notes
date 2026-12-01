@@ -1,0 +1,60 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<rss xmlns:atom="http://www.w3.org/2005/Atom" version="2.0">
+  <channel>
+    <title>Nuvano Lab Notes</title>
+    <link>https://nuvano.github.io/lab-notes/</link>
+    <description>Independent technical field notes about hardware, Linux and interoperability.</description>
+    <language>en</language>
+    <lastBuildDate>Tue, 01 Dec 2026 04:28:49 GMT</lastBuildDate>
+    <atom:link href="https://nuvano.github.io/lab-notes/feed.xml" rel="self" type="application/rss+xml"/>
+    <item>
+      <title>Why changing an RGB setting isn't the same as controlling an LED</title>
+      <link>https://nuvano.github.io/lab-notes/#rgb-settings</link>
+      <description>Four tested devices expose different kinds of lighting control. Changing a saved setting is not the same as rendering live LED frames.</description>
+      <guid isPermaLink="true">https://nuvano.github.io/lab-notes/#rgb-settings</guid>
+      <pubDate>Tue, 01 Dec 2026 04:28:49 GMT</pubDate>
+    </item>
+    <item>
+      <title>The microphone that reported a new brightness but didn't get dimmer</title>
+      <link>https://nuvano.github.io/lab-notes/#dm20-brightness</link>
+      <description>A brightness write and readback succeeded, yet the light did not visibly dim. Related firmware offers a provisional explanation.</description>
+      <guid isPermaLink="true">https://nuvano.github.io/lab-notes/#dm20-brightness</guid>
+      <pubDate>Tue, 01 Dec 2026 04:28:49 GMT</pubDate>
+    </item>
+    <item>
+      <title>Why matching USB IDs doesn't guarantee compatibility</title>
+      <link>https://nuvano.github.io/lab-notes/#usb-compatibility</link>
+      <description>The same VID and PID, even an identical transport library, do not establish command compatibility across hardware revisions.</description>
+      <guid isPermaLink="true">https://nuvano.github.io/lab-notes/#usb-compatibility</guid>
+      <pubDate>Tue, 01 Dec 2026 04:28:49 GMT</pubDate>
+    </item>
+    <item>
+      <title>Why accurate beat detection can still produce late lighting</title>
+      <link>https://nuvano.github.io/lab-notes/#beat-dispatch</link>
+      <description>A synthetic experiment isolates scheduling delay after beat detection. Physical beat-to-light latency has not yet been measured.</description>
+      <guid isPermaLink="true">https://nuvano.github.io/lab-notes/#beat-dispatch</guid>
+      <pubDate>Tue, 01 Dec 2026 04:28:49 GMT</pubDate>
+    </item>
+    <item>
+      <title>AJAZZ AJ52: RGB settings persist across unplugging</title>
+      <link>https://nuvano.github.io/lab-notes/#aj52</link>
+      <description>The known configuration report changes the lighting successfully, but the new settings survive loss of USB power. This is not a verified live-only RGB interface.</description>
+      <guid isPermaLink="true">https://nuvano.github.io/lab-notes/#aj52</guid>
+      <pubDate>Mon, 30 Nov 2026 02:24:13 GMT</pubDate>
+    </item>
+    <item>
+      <title>TeamGroup DDR5: identifying two ENE RGB controllers</title>
+      <link>https://nuvano.github.io/lab-notes/#ene</link>
+      <description>Two RGB controllers matched a public ENE device fingerprint. Direct solid colors, independent addressing and brightness scaling were physically verified, then the original state restored.</description>
+      <guid isPermaLink="true">https://nuvano.github.io/lab-notes/#ene</guid>
+      <pubDate>Mon, 30 Nov 2026 02:24:13 GMT</pubDate>
+    </item>
+    <item>
+      <title>MSI B850-V EVO WIFI: independent fan lighting on Linux</title>
+      <link>https://nuvano.github.io/lab-notes/#msi</link>
+      <description>An exact motherboard match, stable HID report and physical zone mapping enabled independent control of the case fan lighting and CPU cooler lighting.</description>
+      <guid isPermaLink="true">https://nuvano.github.io/lab-notes/#msi</guid>
+      <pubDate>Mon, 30 Nov 2026 02:24:13 GMT</pubDate>
+    </item>
+  </channel>
+</rss>
