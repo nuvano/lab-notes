@@ -5,8 +5,15 @@
     <link>https://nuvano.github.io/lab-notes/</link>
     <description>Independent technical field notes about hardware, Linux and interoperability.</description>
     <language>en</language>
-    <lastBuildDate>Fri, 04 Dec 2026 16:28:41 GMT</lastBuildDate>
+    <lastBuildDate>Fri, 04 Dec 2026 16:38:14 GMT</lastBuildDate>
     <atom:link href="https://nuvano.github.io/lab-notes/feed.xml" rel="self" type="application/rss+xml"/>
+    <item>
+      <title>When a passing test isn't a working feature</title>
+      <link>https://nuvano.github.io/lab-notes/#passing-test</link>
+      <description>Memory RGB commands passed verification, but a convincing music-reactive effect was not established. A lesson in measuring outcomes and knowing when to stop.</description>
+      <guid isPermaLink="true">https://nuvano.github.io/lab-notes/#passing-test</guid>
+      <pubDate>Fri, 04 Dec 2026 16:38:14 GMT</pubDate>
+    </item>
     <item>
       <title>How much real-time RGB control is enough?</title>
       <link>https://nuvano.github.io/lab-notes/#rgb-real-time</link>
