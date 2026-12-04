@@ -12,6 +12,7 @@
 
   const endpoint = "https://nuvano-lab-notes.goatcounter.com/count";
   const titles = {
+    "passing-test": "When a passing test isn't a working feature",
     "rgb-real-time": "Real-time RGB control",
     "rgb-settings": "Changing an RGB setting",
     "dm20-brightness": "Microphone brightness",
