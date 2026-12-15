@@ -1,0 +1,46 @@
+# Nuvano Lab Notes
+
+> Independent technical field notes on Linux, hardware, local AI, interoperability and reproducible experiments. Observations and limitations are distinguished from hypotheses.
+
+Public articles are available as standalone HTML and Markdown. The following directory lists only published material.
+
+## Research notes
+
+- [Running a 27B AI on an 8 GB GPU: When More Thinking Gets in the Way](https://nuvano.github.io/lab-notes/notes/bonsai-reasoning-budget.html): A 27B local AI on an 8 GiB GPU: reasoning-budget failures, verified code, context scaling and initial API compatibility tests.
+- [Running a 27B AI on an 8 GB GPU: When More Thinking Gets in the Way — Markdown](https://nuvano.github.io/lab-notes/notes/bonsai-reasoning-budget.md)
+
+- [Ternary Bonsai 2.5-27B on 8 GiB VRAM: reproducibility notes](https://nuvano.github.io/lab-notes/notes/bonsai-reproducibility.html): Exact configuration, model checksum, benchmark prompts, memory measurements, tool-call fixtures and long-context retrieval results.
+- [Ternary Bonsai 2.5-27B on 8 GiB VRAM: reproducibility notes — Markdown](https://nuvano.github.io/lab-notes/notes/bonsai-reproducibility.md)
+
+- [When a passing test isn't a working feature](https://nuvano.github.io/lab-notes/notes/passing-test.html): Memory RGB commands passed verification, but a convincing music-reactive effect was not established. A lesson in measuring outcomes and knowing when to stop.
+- [When a passing test isn't a working feature — Markdown](https://nuvano.github.io/lab-notes/notes/passing-test.md)
+
+- [How much real-time RGB control is enough?](https://nuvano.github.io/lab-notes/notes/rgb-real-time.html): Direct RGB frames solved a slow lighting-control path. Real music revealed a separate limit: rhythm tracking and perceived timing.
+- [How much real-time RGB control is enough? — Markdown](https://nuvano.github.io/lab-notes/notes/rgb-real-time.md)
+
+- [Why changing an RGB setting isn't the same as controlling an LED](https://nuvano.github.io/lab-notes/notes/rgb-settings.html): Four tested devices expose different kinds of lighting control. Changing a saved setting is not the same as rendering live LED frames.
+- [Why changing an RGB setting isn't the same as controlling an LED — Markdown](https://nuvano.github.io/lab-notes/notes/rgb-settings.md)
+
+- [The microphone that reported a new brightness but didn't get dimmer](https://nuvano.github.io/lab-notes/notes/dm20-brightness.html): A brightness write and readback succeeded, yet the light did not visibly dim. Related firmware offers a provisional explanation.
+- [The microphone that reported a new brightness but didn't get dimmer — Markdown](https://nuvano.github.io/lab-notes/notes/dm20-brightness.md)
+
+- [Why matching USB IDs doesn't guarantee compatibility](https://nuvano.github.io/lab-notes/notes/usb-compatibility.html): The same VID and PID, even an identical transport library, do not establish command compatibility across hardware revisions.
+- [Why matching USB IDs doesn't guarantee compatibility — Markdown](https://nuvano.github.io/lab-notes/notes/usb-compatibility.md)
+
+- [Why accurate beat detection can still produce late lighting](https://nuvano.github.io/lab-notes/notes/beat-dispatch.html): A synthetic experiment isolates scheduling delay after beat detection. Physical beat-to-light latency has not yet been measured.
+- [Why accurate beat detection can still produce late lighting — Markdown](https://nuvano.github.io/lab-notes/notes/beat-dispatch.md)
+
+- [AJAZZ AJ52: RGB settings persist across unplugging](https://nuvano.github.io/lab-notes/notes/aj52.html): A power-loss experiment confirms stored settings. Native theme matching is useful; live-streaming remains unverified.
+- [AJAZZ AJ52: RGB settings persist across unplugging — Markdown](https://nuvano.github.io/lab-notes/notes/aj52.md)
+
+- [TeamGroup DDR5: identifying two ENE RGB controllers](https://nuvano.github.io/lab-notes/notes/ene.html): Matching firmware and configuration, separate illumination, paired colors and restoration — without issuing save commands.
+- [TeamGroup DDR5: identifying two ENE RGB controllers — Markdown](https://nuvano.github.io/lab-notes/notes/ene.md)
+
+- [MSI B850-V EVO WIFI: independent fan lighting on Linux](https://nuvano.github.io/lab-notes/notes/msi.html): Two addressable lighting zones on one HID controller. Exact mapping matters more than shared device IDs.
+- [MSI B850-V EVO WIFI: independent fan lighting on Linux — Markdown](https://nuvano.github.io/lab-notes/notes/msi.md)
+
+## Optional
+
+- [RSS feed](https://nuvano.github.io/lab-notes/feed.xml): Publication updates.
+- [Sitemap](https://nuvano.github.io/lab-notes/sitemap.xml): Canonical page URLs.
+- [About and privacy](https://nuvano.github.io/lab-notes/#method): Research method and reader privacy information.
