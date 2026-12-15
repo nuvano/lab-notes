@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="index,follow">
+<meta name="description" content="The same VID and PID, even an identical transport library, do not establish command compatibility across hardware revisions.">
+<title>Why matching USB IDs doesn't guarantee compatibility | Nuvano Lab Notes</title>
+<link rel="canonical" href="https://nuvano.github.io/lab-notes/notes/usb-compatibility.html">
+<link rel="alternate" type="application/rss+xml" title="Nuvano Lab Notes RSS" href="../feed.xml">
+<link rel="alternate" type="text/markdown" href="usb-compatibility.md">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body id="top" class="article-page">
+<div class="wrap">
+<nav class="nav" aria-label="Main navigation"><a class="brand" href="../"><span class="monogram" aria-hidden="true">N</span>Nuvano Lab Notes</a><div class="navlinks"><a href="../#index">Notes</a><a href="../#method">About</a></div></nav>
+<main>
+<div class="article-links"><a href="../#index">All research notes</a><a href="usb-compatibility.md">Markdown version</a></div>
+<article class="note" id="usb-compatibility" aria-labelledby="usb-compatibility-title">
+<header><p class="kicker">USB HID · comparative offline analysis · 30 Nov 2026</p><h1 id="usb-compatibility-title">Why matching USB IDs doesn't guarantee compatibility</h1><p class="summary">The same VID and PID, even an identical transport library, do not establish command compatibility across hardware revisions.</p></header>
+<p>USB vendor and product identifiers are often the first clue when searching for a Linux driver. They can help locate a device family, particularly when several manufacturers sell similar hardware under different names.</p>
+<p>But a matching identifier is not a guarantee that another device's driver, firmware or commands can safely be used.</p>
+<p>The investigation of an older AJAZZ AJ52 gaming mouse illustrates why.</p>
+<h2>The starting point</h2>
+<p>The tested wired AJ52 reports USB VID:PID <code>258a:0017</code> and hardware device-version field <code>0100</code>. Its HID descriptors include these feature reports:</p>
+<ul><li>Report <code>0x04</code>: 154 bytes, including the report ID.</li><li>Report <code>0x05</code>: 6 bytes, purpose unresolved.</li><li>Report <code>0x06</code>: 1,152 bytes.</li></ul>
+<p>A known configuration change through report <code>0x04</code> successfully changed the mouse's lighting, and the result persisted across unplugging. No write to unresolved report <code>0x05</code> was attempted.</p>
+<p>The identifiers and report sizes provided a baseline for investigating related Windows utilities without sending unknown commands to the actual mouse.</p>
+<h2>A promising sibling: Connect IT Evogear</h2>
+<p>The Windows utility for the Connect IT Evogear CMO-4510-BK contained a configuration targeting the same VID:PID, <code>258a:0017</code>. Its transport library, <code>Lowerdev.dll</code>, was byte-for-byte identical to the library in the matching AJ52 V1.2.1 driver (SHA-256: <code>db00abe8b061f968b70671094b2fdd5c1b78f9701675f1b44ab9f17469374de3</code>).</p>
+<p>That is stronger evidence of a shared software transport than a matching USB identifier alone. It also made the Evogear utility worth examining.</p>
+<p>Offline analysis of its report-handling calls identified the familiar configuration and macro paths. It also identified a report <code>0x08</code> call that had no corresponding report in the tested AJ52 HID descriptors. No dedicated, descriptor-compatible live RGB command was identified in the reviewed call sites.</p>
+<p>Even with an identical transport DLL, applications can use different commands or assume different device capabilities. A shared communication library is not a guarantee that every command in either application's interface is suitable for the other device.</p>
+<h2>A misleading product-family match: GamePower URSA</h2>
+<p>A 2022 public libratbag support request identified a GamePowerPC URSA mouse using <code>258a:0017</code>. A separate Evogear owner in the same discussion reported the same USB identifier and unsuccessful attempts to use two existing SinoWealth driver variants. Neither observation establishes compatibility across the devices.</p>
+<p>Two current GamePower URSA Windows software packages were also inspected offline. Their configuration files instead target <code>258a:1007</code>, with different sensor families, and their transport library differs from that of the older AJ52.</p>
+<p>That does not prove anything about every URSA revision. It demonstrates why a retail model name, an online USB identifier report and a current downloadable driver must be reconciled before treating them as a match. Product names can span hardware revisions.</p>
+<h2>A better compatibility checklist</h2>
+<p>When evaluating a candidate driver, progressively compare:</p>
+<ol><li><strong>Device identity:</strong> VID, PID, device version and relevant interface layout.</li><li><strong>HID structure:</strong> report IDs, types and lengths.</li><li><strong>Protocol:</strong> framing, checksums, acknowledgements and command semantics.</li><li><strong>Hardware revision and software evidence:</strong> sensor, controller information and the exact vendor utility where available.</li><li><strong>Physical verification:</strong> bounded, known operations and correct restoration.</li></ol>
+<p>The first four steps can often eliminate unsuitable candidates without issuing any experimental device command. Matching transport components can justify deeper analysis, but not unrestricted command replay.</p>
+<p>A useful consequence of this workflow is understanding <strong>why not to try something</strong>. Discovering that a tempting command does not match the actual device's report structure is a successful outcome, even if it does not unlock a new feature.</p>
+<p>The tested AJ52 now has useful native colour control and a conservative theme-matching path. Independent, rapid LED rendering remains unestablished. Changing that conclusion would require better evidence, not merely trying more commands from related devices.</p>
+<h2>References</h2>
+<ul class="sources"><li><a rel="noreferrer" href="https://www.a-jazz.com/h-col-155.html">AJAZZ official driver catalogue</a> — matching AJ52 utility and separate variants.</li><li><a rel="noreferrer" href="https://www.connectit.cz/ke-stazeni">Connect IT official downloads</a> — Evogear CMO-4510-BK utility.</li><li><a rel="noreferrer" href="https://media.gamepowerpc.com/mice/ursa/downloads">GamePower URSA official downloads</a> — two current URSA packages examined.</li><li><a rel="noreferrer" href="https://github.com/libratbag/libratbag/issues/1254">libratbag issue #1254</a> — related first-hand device-identification and driver observations.</li><li><a rel="noreferrer" href="aj52.html">Nuvano Lab Notes: AJAZZ AJ52</a> — exact-device physical configuration and persistence experiment.</li></ul>
+<p><em>Research assisted by AI. Vendor packages were inspected as data rather than executed; cross-device commands were not tested on the physical AJ52.</em></p>
+<a class="back" href="../#index">Back to research notes</a>
+</article>
+</main>
+<footer class="footer"><span>Nuvano Lab Notes</span><span>No reader accounts, mailing list or comments. Aggregate analytics only.</span></footer>
+</div>
+<script src="../analytics.js" defer></script>
+</body>
+</html>

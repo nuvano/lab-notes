@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="index,follow">
+<meta name="description" content="An exact motherboard match, stable HID report and physical zone mapping enabled independent control of the case fan lighting and CPU cooler lighting.">
+<title>MSI B850-V EVO WIFI: independent fan lighting on Linux | Nuvano Lab Notes</title>
+<link rel="canonical" href="https://nuvano.github.io/lab-notes/notes/msi.html">
+<link rel="alternate" type="application/rss+xml" title="Nuvano Lab Notes RSS" href="../feed.xml">
+<link rel="alternate" type="text/markdown" href="msi.md">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body id="top" class="article-page">
+<div class="wrap">
+<nav class="nav" aria-label="Main navigation"><a class="brand" href="../"><span class="monogram" aria-hidden="true">N</span>Nuvano Lab Notes</a><div class="navlinks"><a href="../#index">Notes</a><a href="../#method">About</a></div></nav>
+<main>
+<div class="article-links"><a href="../#index">All research notes</a><a href="msi.md">Markdown version</a></div>
+<article class="note" id="msi" aria-labelledby="msi-title">
+<header><p class="kicker">USB HID · 29 Nov 2026 · Bench verified</p><h1 id="msi-title">MSI B850-V EVO WIFI: independent fan lighting on Linux</h1><p class="summary">An exact motherboard match, stable HID report and physical zone mapping enabled independent control of the case fan lighting and CPU cooler lighting.</p></header>
+<dl class="facts"><div class="fact"><dt>Motherboard</dt><dd>MSI PRO B850-V EVO WIFI (MS-7E56)</dd></div><div class="fact"><dt>USB controller</dt><dd><code>0db0:0076</code></dd></div><div class="fact"><dt>Verified feature report</dt><dd><code>0x50</code> · 290 bytes including ID</dd></div><div class="fact"><dt>Mapped zones (zero-based)</dt><dd>Case row 1 · cooler row 2</dd></div></dl>
+<h2>Starting point</h2><p>Independent work on a related MSI X870E controller documented a 290-byte report with 18 sixteen-byte zone records, a report identifier and trailing save flag. The tested motherboard reported the same USB VID:PID and report length, but those alone were not sufficient to assume identical physical headers.</p>
+<h2>Physical mapping</h2>
+<div class="fig"><div class="flow" aria-label="Controller and independently verified lighting zones"><div class="node"><b>HID 0x50</b>One controller</div><span class="chev" aria-hidden="true">›</span><div class="node"><b>Row 1</b>Case ARGB fans</div><div class="node"><b>Row 2</b>CPU cooler</div></div><div class="caption">Zone indices are zero-based; header names JARGB_V2_2 and JARGB_V2_3 remain inferred. Fan motor speed is a separate system.</div></div>
+<p>The case controller was placed in motherboard synchronization mode. Off and restoration were visibly confirmed for the mapped zones. Separate solid red case lighting and solid blue cooler lighting worked, along with the original native rainbow wave. Five nonzero brightness levels were exposed by the observed controller encoding, and custom fixed colors were also physically demonstrated in subsequent use.</p>
+<h2>Packet structure and limits</h2><div class="table-wrap"><table><thead><tr><th>Field</th><th>Interpretation</th></tr></thead><tbody><tr><td><code>0</code></td><td>Report identifier 0x50</td></tr><tr><td><code>1–288</code></td><td>18 zone records, 16 bytes each; only two mapped rows changed in the test.</td></tr><tr><td><code>289</code></td><td>Save flag; held at zero throughout tested lighting changes.</td></tr></tbody></table></div>
+<p>Stable readback, exact board/controller descriptor validation, unchanged unrelated zone bytes, a known baseline and verified restoration were used to limit the trial. The known effect IDs include off (0), wave (1) and steady (2). Other firmware effects exist in related documentation, but are not established by this initial physical test.</p>
+<div class="callout"><strong>Verified</strong><p>Mapped case and cooler zones can be switched independently, with observable readback and physical confirmation. RGB lighting control is distinct from PWM cooling control.</p></div>
+<h2>What is still unknown</h2><ul><li>Exact header silkscreen mapping versus the inferred names.</li><li>Individual fan/LED chain topology and per-LED addressability; three case fans may mirror one controller channel.</li><li>Persistence across cold power loss for this tested lighting configuration. No flash-save flag was requested, but storage behavior was not independently measured.</li></ul>
+<div class="callout warning"><strong>Safety notes</strong><p>Do not copy unchanged report data from another motherboard or assume matching USB IDs imply matching headers. Keep fan motor and cooling policies separate from experiments with illumination.</p></div>
+<h2>References</h2><ul class="sources"><li><a rel="noreferrer" href="https://www.msi.com/Motherboard/PRO-B850-V-EVO-WIFI/Overview">MSI PRO B850-V EVO WIFI official overview</a> — product and Mystic Light context.</li><li><a rel="noreferrer" href="https://github.com/zergont/msi-x870e-edge-ti-openrgb-linux/blob/main/docs/protocol.md">MSI X870E EDGE TI WIFI protocol notes</a> — published evidence for the related 290-byte report structure.</li><li><a rel="noreferrer" href="https://github.com/Blamp26/boardcontrol/blob/main/docs/MSI_7E75_USBPCAP_CAPTURE_NOTES.md">MSI 7E75 USB capture notes</a> — related-board reference, not proof of exact header mapping.</li></ul>
+<a class="back" href="../#index">Back to research notes</a>
+</article>
+</main>
+<footer class="footer"><span>Nuvano Lab Notes</span><span>No reader accounts, mailing list or comments. Aggregate analytics only.</span></footer>
+</div>
+<script src="../analytics.js" defer></script>
+</body>
+</html>

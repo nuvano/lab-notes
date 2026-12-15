@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="index,follow">
+<meta name="description" content="The known configuration report changes the lighting successfully, but the new settings survive loss of USB power. This is not a verified live-only RGB interface.">
+<title>AJAZZ AJ52: RGB settings persist across unplugging | Nuvano Lab Notes</title>
+<link rel="canonical" href="https://nuvano.github.io/lab-notes/notes/aj52.html">
+<link rel="alternate" type="application/rss+xml" title="Nuvano Lab Notes RSS" href="../feed.xml">
+<link rel="alternate" type="text/markdown" href="aj52.md">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body id="top" class="article-page">
+<div class="wrap">
+<nav class="nav" aria-label="Main navigation"><a class="brand" href="../"><span class="monogram" aria-hidden="true">N</span>Nuvano Lab Notes</a><div class="navlinks"><a href="../#index">Notes</a><a href="../#method">About</a></div></nav>
+<main>
+<div class="article-links"><a href="../#index">All research notes</a><a href="aj52.md">Markdown version</a></div>
+<article class="note" id="aj52" aria-labelledby="aj52-title">
+<header><p class="kicker">USB HID · 29 Nov 2026 · Investigation parked</p><h1 id="aj52-title">AJAZZ AJ52: RGB settings persist across unplugging</h1><p class="summary">The known configuration report changes the lighting successfully, but the new settings survive loss of USB power. This is not a verified live-only RGB interface.</p></header>
+<dl class="facts"><div class="fact"><dt>Tested hardware</dt><dd>AJAZZ AJ52 wired mouse</dd></div><div class="fact"><dt>USB identity</dt><dd><code>258a:0017</code> · <code>bcdDevice 0100</code></dd></div><div class="fact"><dt>Sensor / vendor tool OEM</dt><dd>ADNS-5050 / AJ5200</dd></div><div class="fact"><dt>Controller marking</dt><dd>Possibly BY8824; not confirmed</dd></div></dl>
+<h2>Why this matters</h2><p>Vendor lighting utilities often save settings, whereas a live RGB controller needs to change colors without repeatedly programming nonvolatile storage. A device that displays a new color is not necessarily safe to update continuously.</p>
+<h2>Observed feature reports</h2>
+<div class="table-wrap"><table><thead><tr><th>ID</th><th>Size with ID</th><th>Observed outcome</th></tr></thead><tbody><tr><td><code>0x04</code></td><td>154 bytes</td><td>General configuration; known color changes persisted after USB power loss.</td></tr><tr><td><code>0x05</code></td><td>6 bytes</td><td>GET returned EPIPE (errno 32). No SET attempted; purpose unknown.</td></tr><tr><td><code>0x06</code></td><td>1152 bytes</td><td>Stable GET. Vendor utility constructs a macro/mode matrix; no SET attempted.</td></tr><tr><td><code>0x07</code></td><td>5 bytes</td><td>Input report, not a feature report. Not probed.</td></tr></tbody></table></div>
+<h2>Experiment and result</h2>
+<div class="fig"><div class="flow" aria-label="Power-loss experiment sequence"><div class="node"><b>Baseline</b>Green breathing</div><span class="chev" aria-hidden="true">›</span><div class="node"><b>Candidate</b>Yellow lighting</div><span class="chev" aria-hidden="true">›</span><div class="node"><b>Power loss</b>Unplugged 10 s</div><span class="chev" aria-hidden="true">›</span><div class="node"><b>Outcome</b>Yellow retained</div></div><div class="caption">Schematic of the observed sequence, not a live capture. The original state was subsequently restored and rechecked after another disconnect.</div></div>
+<p>A single known profile color byte at offset <code>0x67</code> was changed from its original value. Readback matched the candidate at 5, 12 and 25 seconds; pointer tracking remained normal. After a further 60-second wait and a 10-second disconnection, the candidate still matched the stored report and the visible light remained yellow. One recovery write restored the original, followed by matching readbacks and another disconnect verification.</p>
+<div class="callout"><strong>Verified</strong><p>The tested general-settings command retains its result across loss of USB power. Native lighting can be changed, but this command is not demonstrated to be RAM-only.</p></div>
+<h2>What is still unknown</h2><ul><li>Storage technology, endurance and whether identical settings cause physical writes.</li><li>Whether a separate documented volatile command exists, including the purpose of report <code>0x05</code>.</li><li>The exact controller silicon and corresponding firmware. The related device family does not establish command compatibility.</li></ul>
+<p>Static inspection of the matching AJ52 ADNS-5050 Windows utility found configuration and macro feature-report paths; it did not reveal a separate live RGB command in the traced code. Absence in that trace is not proof of absence in the firmware.</p>
+<div class="callout warning"><strong>Safety notes</strong><p>Do not repeatedly write report 0x04 for animation or guess report 0x05 commands. Related devices may use feature reports for programming functions. This note is evidence, not a raw-device execution recipe.</p></div>
+<h2>Follow-up · 30 Nov 2026</h2><p>Comparisons with related vendor utilities did not reveal a qualified live RGB command for this hardware revision. Native rainbow and slowly changing theme-matched colours remain useful, using a conservative configuration-change policy rather than an animation stream. The search for a separate volatile interface is parked until stronger evidence becomes available. See <a href="usb-compatibility.html">the driver compatibility investigation</a> and <a href="rgb-settings.html">the comparison of lighting control paths</a>. The original persistence result is unchanged.</p>
+<h2>References</h2><ul class="sources"><li><a rel="noreferrer" href="https://www.a-jazz.com/h-col-155.html">AJAZZ official downloads</a> — matching vendor utility inspected offline.</li><li><a rel="noreferrer" href="https://github.com/libratbag/libratbag/issues/1254">libratbag issue 1254</a> — related mouse USB identity, not proof of protocol equivalence.</li><li><a rel="noreferrer" href="https://github.com/karstx/sinowisp">SinoWealth programming research</a> — caution about transferring commands between models.</li></ul>
+<a class="back" href="../#index">Back to research notes</a>
+</article>
+</main>
+<footer class="footer"><span>Nuvano Lab Notes</span><span>No reader accounts, mailing list or comments. Aggregate analytics only.</span></footer>
+</div>
+<script src="../analytics.js" defer></script>
+</body>
+</html>

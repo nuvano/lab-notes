@@ -5,7 +5,6 @@
   // GoatCounter's documented browser /count endpoint:
   // https://www.goatcounter.com/help/pixel
   if (location.origin !== "https://nuvano.github.io" ||
-      !["/lab-notes/", "/lab-notes/index.html"].includes(location.pathname) ||
       navigator.globalPrivacyControl === true ||
       ["1", "yes"].includes(navigator.doNotTrack) ||
       ["1", "yes"].includes(window.doNotTrack)) return;
@@ -24,6 +23,11 @@
     "ene": "TeamGroup ENE memory",
     "msi": "MSI case and cooler"
   };
+  const homepage = ["/lab-notes/", "/lab-notes/index.html"].includes(location.pathname);
+  const articleId = Object.keys(titles).find(id => location.pathname === "/lab-notes/notes/" + id + ".html");
+  if (!homepage && !articleId) return;
+  // The homepage redirects old hash links; count the destination only.
+  if (homepage && Object.hasOwn(titles, location.hash.slice(1).replace(/-title$/, ""))) return;
   // Only broad, named public sources; never send arbitrary hosts, paths,
   // fragments, query strings or the referrer of article clicks.
   function referral() {
@@ -58,24 +62,12 @@
       }).catch(() => {});
     } catch {}
   }
-  const selected = new Set();
-  function article(hash) {
-    const id = hash.startsWith("#") ? hash.slice(1) : "";
-    if (!Object.hasOwn(titles, id) || selected.has(id)) return;
-    selected.add(id); // At most once per article per document, in memory.
-    count("article-open-" + id, titles[id], true);
-  }
   let started = false;
   function start() {
     if (started || document.visibilityState !== "visible") return;
     started = true;
-    count("/lab-notes/", "Nuvano Lab Notes", false, referral());
-    article(location.hash);
-    document.addEventListener("click", e => {
-      const a = e.target.closest && e.target.closest('a[href^="#"]');
-      if (a) article(a.getAttribute("href"));
-    });
-    window.addEventListener("hashchange", () => article(location.hash));
+    if (homepage) count("/lab-notes/", "Nuvano Lab Notes", false, referral());
+    else count("article-open-" + articleId, titles[articleId], true);
   }
   if (document.visibilityState === "visible") start();
   else document.addEventListener("visibilitychange", start);

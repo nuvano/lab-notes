@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="index,follow">
+<meta name="description" content="A synthetic experiment isolates scheduling delay after beat detection. Physical beat-to-light latency has not yet been measured.">
+<title>Why accurate beat detection can still produce late lighting | Nuvano Lab Notes</title>
+<link rel="canonical" href="https://nuvano.github.io/lab-notes/notes/beat-dispatch.html">
+<link rel="alternate" type="application/rss+xml" title="Nuvano Lab Notes RSS" href="../feed.xml">
+<link rel="alternate" type="text/markdown" href="beat-dispatch.md">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body id="top" class="article-page">
+<div class="wrap">
+<nav class="nav" aria-label="Main navigation"><a class="brand" href="../"><span class="monogram" aria-hidden="true">N</span>Nuvano Lab Notes</a><div class="navlinks"><a href="../#index">Notes</a><a href="../#method">About</a></div></nav>
+<main>
+<div class="article-links"><a href="../#index">All research notes</a><a href="beat-dispatch.md">Markdown version</a></div>
+<article class="note" id="beat-dispatch" aria-labelledby="beat-dispatch-title">
+<header><p class="kicker">Audio processing · synthetic simulation only · 30 Nov 2026</p><h1 id="beat-dispatch-title">Why accurate beat detection can still produce late lighting</h1><p class="summary">A synthetic experiment isolates scheduling delay after beat detection. Physical beat-to-light latency has not yet been measured.</p></header>
+<p>Imagine a music visualization that correctly identifies a beat, yet the lights flash noticeably late. Improving the beat detector may seem like the obvious solution, but it is not always the right place to look.</p>
+<p>An animation system has a timing chain: acquire audio, identify an onset, schedule an update, transmit it, and finally render the light. Delays can accumulate at any stage.</p>
+<h2>A small timing experiment</h2>
+<p>A synthetic test used known beat times and recorded the interval between those times and simulated lighting-command dispatch. The comparison held the original detector constant while changing the dispatch policy.</p>
+<p>The first policy dispatched updates on a fixed 250 ms grid. The second dispatched an eligible beat event immediately, while retaining a minimum 250 ms interval between updates. A bounded pending event expired instead of creating a queue of stale beats.</p>
+<p>For an irregular, varying-amplitude 12-beat fixture, sampled in 20 ms frames, the same detector matched all 12 beats under both dispatch policies.</p>
+<div class="table-wrap"><table><thead><tr><th>Dispatch policy</th><th>Matched</th><th>Within 110 ms</th><th>Median simulated delay</th></tr></thead><tbody><tr><td>Fixed grid</td><td>12/12</td><td>3/12</td><td>168 ms</td></tr><tr><td>Event-triggered</td><td>12/12</td><td>12/12</td><td>30 ms</td></tr></tbody></table></div>
+<p>The improvement in this fixture did not come from recognizing more beats. It came from reducing the waiting time after recognition.</p>
+<p>With 50 ms frames on that fixture, the original detector matched only 10 of 12 beats. All 10 detected beats dispatched within 110 ms under the event-triggered policy, compared with none under the fixed-grid policy. A candidate hybrid detector matched 12/12 in that particular fixture, but produced a false event in a separate sustained-bass fixture. Quiet and sustained-bass tests were difficult for both detector versions.</p>
+<p>These limitations matter. An improved scheduler cannot recover an event the detector never identifies, and a new detector should not be selected solely because one synthetic fixture improves.</p>
+<h2>Why the delay occurs</h2>
+<p>A fixed update grid has predictable resource usage and can be useful for continuous animations. But an instantaneous event may arrive just after a scheduled update. It must then wait for the next permitted tick, even when the detector itself was fast.</p>
+<p>An event-driven scheduler can use an available update opportunity immediately. Rate limits still matter: if a previous command was just sent, a later event may need to be skipped or expire rather than producing a delayed burst. That is a deliberate trade-off between timing accuracy and device safety.</p>
+<p>This approach is particularly important in mixed-device RGB systems. A rapid dispatch policy appropriate for a qualified runtime lighting interface is not automatically appropriate for a mouse or microphone that may persist configuration changes.</p>
+<h2>What remains to be measured</h2>
+<p>The experiment above measured synthetic beat-to-dispatch latency, not beat-to-photon latency. It did not measure actual audio output, USB transfer timing, the lighting controller's internal animation or the moment an LED changed.</p>
+<p>Physical validation should compare the audible or otherwise independently timestamped onset against the visible light change, under controlled playback conditions and representative music. It should report missed events, false events, latency distribution, rate-limit behaviour and actual perceived synchronization.</p>
+<p>Until then, the conclusion is limited but useful: <strong>dispatch scheduling can introduce avoidable latency even when beat detection succeeds.</strong> It is a separate performance problem, and it deserves a separate measurement.</p>
+<p><em>Research assisted by AI. All experimental numerical results here are from synthetic simulation. No physical beat-to-light latency improvement is claimed.</em></p>
+<a class="back" href="../#index">Back to research notes</a>
+</article>
+</main>
+<footer class="footer"><span>Nuvano Lab Notes</span><span>No reader accounts, mailing list or comments. Aggregate analytics only.</span></footer>
+</div>
+<script src="../analytics.js" defer></script>
+</body>
+</html>

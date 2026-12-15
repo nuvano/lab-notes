@@ -9,77 +9,77 @@
     <atom:link href="https://nuvano.github.io/lab-notes/feed.xml" rel="self" type="application/rss+xml"/>
     <item>
       <title>Running a 27B AI on an 8 GB GPU: When More Thinking Gets in the Way</title>
-      <link>https://nuvano.github.io/lab-notes/#bonsai-reasoning-budget</link>
+      <link>https://nuvano.github.io/lab-notes/notes/bonsai-reasoning-budget.html</link>
       <description>A 27B local AI on an 8 GiB GPU: reasoning-budget failures, verified code, context scaling and initial API compatibility tests.</description>
       <guid isPermaLink="true">https://nuvano.github.io/lab-notes/#bonsai-reasoning-budget</guid>
       <pubDate>Tue, 15 Dec 2026 04:20:03 GMT</pubDate>
     </item>
     <item>
       <title>Ternary Bonsai 2.5-27B on 8 GiB VRAM: reproducibility notes</title>
-      <link>https://nuvano.github.io/lab-notes/#bonsai-reproducibility</link>
+      <link>https://nuvano.github.io/lab-notes/notes/bonsai-reproducibility.html</link>
       <description>Exact configuration, model checksum, benchmark prompts, memory measurements, tool-call fixtures and long-context retrieval results.</description>
       <guid isPermaLink="true">https://nuvano.github.io/lab-notes/#bonsai-reproducibility</guid>
       <pubDate>Tue, 15 Dec 2026 04:20:03 GMT</pubDate>
     </item>
     <item>
       <title>When a passing test isn't a working feature</title>
-      <link>https://nuvano.github.io/lab-notes/#passing-test</link>
+      <link>https://nuvano.github.io/lab-notes/notes/passing-test.html</link>
       <description>Memory RGB commands passed verification, but a convincing music-reactive effect was not established. A lesson in measuring outcomes and knowing when to stop.</description>
       <guid isPermaLink="true">https://nuvano.github.io/lab-notes/#passing-test</guid>
       <pubDate>Fri, 04 Dec 2026 16:38:14 GMT</pubDate>
     </item>
     <item>
       <title>How much real-time RGB control is enough?</title>
-      <link>https://nuvano.github.io/lab-notes/#rgb-real-time</link>
+      <link>https://nuvano.github.io/lab-notes/notes/rgb-real-time.html</link>
       <description>Direct RGB frames solved a slow lighting-control path. Real music revealed a separate limit: rhythm tracking and perceived timing.</description>
       <guid isPermaLink="true">https://nuvano.github.io/lab-notes/#rgb-real-time</guid>
       <pubDate>Fri, 04 Dec 2026 16:28:41 GMT</pubDate>
     </item>
     <item>
       <title>Why changing an RGB setting isn't the same as controlling an LED</title>
-      <link>https://nuvano.github.io/lab-notes/#rgb-settings</link>
+      <link>https://nuvano.github.io/lab-notes/notes/rgb-settings.html</link>
       <description>Four tested devices expose different kinds of lighting control. Changing a saved setting is not the same as rendering live LED frames.</description>
       <guid isPermaLink="true">https://nuvano.github.io/lab-notes/#rgb-settings</guid>
       <pubDate>Tue, 01 Dec 2026 04:28:49 GMT</pubDate>
     </item>
     <item>
       <title>The microphone that reported a new brightness but didn't get dimmer</title>
-      <link>https://nuvano.github.io/lab-notes/#dm20-brightness</link>
+      <link>https://nuvano.github.io/lab-notes/notes/dm20-brightness.html</link>
       <description>A brightness write and readback succeeded, yet the light did not visibly dim. Related firmware offers a provisional explanation.</description>
       <guid isPermaLink="true">https://nuvano.github.io/lab-notes/#dm20-brightness</guid>
       <pubDate>Tue, 01 Dec 2026 04:28:49 GMT</pubDate>
     </item>
     <item>
       <title>Why matching USB IDs doesn't guarantee compatibility</title>
-      <link>https://nuvano.github.io/lab-notes/#usb-compatibility</link>
+      <link>https://nuvano.github.io/lab-notes/notes/usb-compatibility.html</link>
       <description>The same VID and PID, even an identical transport library, do not establish command compatibility across hardware revisions.</description>
       <guid isPermaLink="true">https://nuvano.github.io/lab-notes/#usb-compatibility</guid>
       <pubDate>Tue, 01 Dec 2026 04:28:49 GMT</pubDate>
     </item>
     <item>
       <title>Why accurate beat detection can still produce late lighting</title>
-      <link>https://nuvano.github.io/lab-notes/#beat-dispatch</link>
+      <link>https://nuvano.github.io/lab-notes/notes/beat-dispatch.html</link>
       <description>A synthetic experiment isolates scheduling delay after beat detection. Physical beat-to-light latency has not yet been measured.</description>
       <guid isPermaLink="true">https://nuvano.github.io/lab-notes/#beat-dispatch</guid>
       <pubDate>Tue, 01 Dec 2026 04:28:49 GMT</pubDate>
     </item>
     <item>
       <title>AJAZZ AJ52: RGB settings persist across unplugging</title>
-      <link>https://nuvano.github.io/lab-notes/#aj52</link>
+      <link>https://nuvano.github.io/lab-notes/notes/aj52.html</link>
       <description>The known configuration report changes the lighting successfully, but the new settings survive loss of USB power. This is not a verified live-only RGB interface.</description>
       <guid isPermaLink="true">https://nuvano.github.io/lab-notes/#aj52</guid>
       <pubDate>Mon, 30 Nov 2026 02:24:13 GMT</pubDate>
     </item>
     <item>
       <title>TeamGroup DDR5: identifying two ENE RGB controllers</title>
-      <link>https://nuvano.github.io/lab-notes/#ene</link>
+      <link>https://nuvano.github.io/lab-notes/notes/ene.html</link>
       <description>Two RGB controllers matched a public ENE device fingerprint. Direct solid colors, independent addressing and brightness scaling were physically verified, then the original state restored.</description>
       <guid isPermaLink="true">https://nuvano.github.io/lab-notes/#ene</guid>
       <pubDate>Mon, 30 Nov 2026 02:24:13 GMT</pubDate>
     </item>
     <item>
       <title>MSI B850-V EVO WIFI: independent fan lighting on Linux</title>
-      <link>https://nuvano.github.io/lab-notes/#msi</link>
+      <link>https://nuvano.github.io/lab-notes/notes/msi.html</link>
       <description>An exact motherboard match, stable HID report and physical zone mapping enabled independent control of the case fan lighting and CPU cooler lighting.</description>
       <guid isPermaLink="true">https://nuvano.github.io/lab-notes/#msi</guid>
       <pubDate>Mon, 30 Nov 2026 02:24:13 GMT</pubDate>

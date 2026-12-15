@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="index,follow">
+<meta name="description" content="Exact configuration, model checksum, benchmark prompts, memory measurements, tool-call fixtures and long-context retrieval results.">
+<title>Ternary Bonsai 2.5-27B on 8 GiB VRAM: reproducibility notes | Nuvano Lab Notes</title>
+<link rel="canonical" href="https://nuvano.github.io/lab-notes/notes/bonsai-reproducibility.html">
+<link rel="alternate" type="application/rss+xml" title="Nuvano Lab Notes RSS" href="../feed.xml">
+<link rel="alternate" type="text/markdown" href="bonsai-reproducibility.md">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body id="top" class="article-page">
+<div class="wrap">
+<nav class="nav" aria-label="Main navigation"><a class="brand" href="../"><span class="monogram" aria-hidden="true">N</span>Nuvano Lab Notes</a><div class="navlinks"><a href="../#index">Notes</a><a href="../#method">About</a></div></nav>
+<main>
+<div class="article-links"><a href="../#index">All research notes</a><a href="bonsai-reproducibility.md">Markdown version</a></div>
+<article class="note" id="bonsai-reproducibility" aria-labelledby="bonsai-reproducibility-title">
+<header><p class="kicker">Local AI · reproducibility notes · 14 Dec 2026</p><h1 id="bonsai-reproducibility-title">Ternary Bonsai 2.5-27B on 8 GiB VRAM: reproducibility notes</h1><p class="summary">Exact configuration, model checksum, benchmark prompts, memory measurements, tool-call fixtures and long-context retrieval results.</p></header>
+<h2>1. Tested environment</h2>
+<ul><li>Linux desktop, Ryzen 5 9600X, approximately 32 GB system RAM, RTX 3060 Ti (8,192 MiB reported by NVIDIA-SMI), active desktop display.</li><li>NVIDIA driver 595.112.07; PrismML llama.cpp build <code>b12368-cefef7c9d</code> (0.7.0-dev, Linux x64, CUDA 12.8).</li><li>Model <code>Ternary-Bonsai-2.5-27B-PTQ1_0.gguf</code>, 5,982,713,856 bytes, PTQ1_0 (1.75 bits/weight, group 128). Recorded SHA-256: <code>929560ec9d37cf3cadd4b00cc87b51c570082a628dd830b4692dc0b2ed18dbbe</code>.</li><li>The downloaded binary initially failed to find <code>libcudart.so.12</code>. Making compatible CUDA 12.8 runtime libraries available resolved startup. In the tested setup those libraries came from an existing Ollama installation; possible library precedence conflicts were not investigated. A dedicated runtime is preferable for permanent deployment.</li></ul>
+<h3>Launch options</h3>
+<p>The following is a portable representation of the tested server configuration; set the executable, model and API key file variables to your own local paths. The CUDA libraries must already be available. This is not an independently retested installation script. Check the installed build's help, ensure GPU headroom, and do not expose this experimental server to the LAN or internet.</p>
+<pre style="overflow:auto;white-space:pre;padding:16px;border:1px solid var(--border);border-radius:8px;background:var(--page)"><code>&quot;$LLAMA_SERVER&quot; -m &quot;$MODEL_FILE&quot; \
+  -ngl 99 -fa on -c 32768 -b 256 -ub 128 \
+  --cache-type-k q8_0 --cache-type-v q8_0 \
+  --temp 1.0 --top-p 0.95 --top-k 20 --min-p 0 \
+  -n 8192 --reasoning-budget 2048 \
+  --host 127.0.0.1 --port 9931 --parallel 1 \
+  --no-agent --cors-origins localhost \
+  --api-key-file &quot;$API_KEY_FILE&quot;</code></pre>
+<p>Use a locally generated random key in a file readable only by your account. Never commit the key or expose it in output. CORS behavior was not independently tested. Authentication was tested, not a full security audit.</p>
+<h2>2. Memory scaling and short-prompt observations</h2>
+<p>Exact prompt: <code>Explain photosynthesis in three sentences.</code></p>
+<div class="table-wrap"><table><thead><tr><th>Configuration</th><th>KV allocation (MiB)</th><th>Generation (tokens/s)</th><th>Total GPU use (MiB)</th><th>GPU layer offload</th></tr></thead><tbody><tr><td>4K FP16</td><td>~256 (estimate)</td><td>49.40</td><td>6,726</td><td>Not verified</td></tr><tr><td>16K FP16</td><td>1,024</td><td>48.45</td><td>7,495</td><td>65/65</td></tr><tr><td>16K Q8_0</td><td>544</td><td>49.04</td><td>Not recorded exactly</td><td>65/65</td></tr><tr><td>32K Q8_0</td><td>1,088</td><td>48.82</td><td>7,504</td><td>65/65</td></tr></tbody></table></div>
+<p>Q8_0 reduced the measured 16K KV allocation by 480 MiB (46.875%). At 32K, the runtime reported 5,440.33 MiB CUDA model buffer, 265.23 MiB CPU-mapped model data, 149.62 MiB recurrent state and 46.27 MiB CUDA compute buffer. Offloading every counted layer does not imply every byte is on the GPU. Total GPU usage includes other processes and is a snapshot, not a measured peak. The 32K snapshot left 688 MiB of NVIDIA-SMI-reported headroom. Concurrent GPU workloads were not qualified. These single runs used different sampled output lengths and do not establish equal cache quality or a throughput advantage.</p>
+<h2>3. Reasoning-budget coding test</h2>
+<p>Run the same model using the CLI with the corresponding model, GPU, cache, batching and sampling options above. Use the same single-line prompt in each condition. In the tested interactive CLI, pasting separate lines created separate turns. Use fresh sessions for future matched trials. Change <code>-n</code> and <code>--reasoning-budget</code> as shown below; unrestricted means the reasoning cap was not applied.</p>
+<pre style="overflow:auto;white-space:pre;padding:16px;border:1px solid var(--border);border-radius:8px;background:var(--page)"><code>Write a Python function called merge_intervals(intervals) that merges overlapping or touching closed intervals. Requirements: accept unsorted intervals including negative numbers; do not modify the original input; raise ValueError if an interval's start exceeds its end; handle empty input; use O(n log n) time complexity or better; include unit tests covering edge cases; explain the algorithm and its complexity.</code></pre>
+<div class="table-wrap"><table><thead><tr><th>Reasoning allowance</th><th>Generation cap</th><th>Generated tokens</th><th>Engine time (s)</th><th>Outcome</th></tr></thead><tbody><tr><td>Unrestricted</td><td>2048</td><td>2048</td><td>43.564</td><td>No final answer</td></tr><tr><td>Unrestricted</td><td>8192</td><td>8192</td><td>184.346</td><td>No final answer</td></tr><tr><td>2048</td><td>8192</td><td>3343</td><td>70.926</td><td>Complete</td></tr><tr><td>512</td><td>8192</td><td>1678</td><td>35.302</td><td>Complete, with additional edge-case defect</td></tr></tbody></table></div>
+<p>The 2048-reasoning-budget answer passed its 13 included unit tests and 1,016 independent cases (14 fixed valid, two invalid, 1,000 seeded randomized cases using a connected-components oracle; input preservation checked). The 512-budget answer failed on <code>merge_intervals(iter([]))</code>: it checked truthiness before normalizing its iterable and then accessed the first normalized element. This tests an additional input form that the answer claimed to support; it is not proof that a 512-token budget causes failures generally.</p>
+<p>Evaluate final delivered code, not code sketches inside reasoning. Confirm normal termination, test correctness against an independent oracle, and report failures and incomplete answers. No fixed sampling seeds were used in the original runs. The 2048-generation-cap run used cleared history rather than a new process; cache state differed. Repeat with matched seeds and multiple tasks before drawing general conclusions. The observed 3343 generated tokens are not a demonstrated minimum.</p>
+<h2>4. Authenticated API compatibility</h2>
+<p>Tested with <code>POST /v1/chat/completions</code> on a loopback server. Standard request bodies used an array of messages, a per-request <code>max_tokens</code> and the stream flag. The following fixtures are sufficient to describe the observed checks; no genuine external tools executed.</p>
+<div class="table-wrap"><table><thead><tr><th>Test</th><th>Expected / observed result</th></tr></thead><tbody><tr><td><code>GET /v1/models</code></td><td>401 unauthenticated; 200 authenticated</td></tr><tr><td>Basic chat</td><td>Correctly formed answer; separate <code>reasoning_content</code> and <code>content</code></td></tr><tr><td>Fictional tool request</td><td><code>lookup_test_value</code> with <code>{&quot;record_id&quot;:&quot;demo-001&quot;}</code>, <code>finish_reason: tool_calls</code></td></tr><tr><td>Matched tool success</td><td>Replayed call with matching ID; tool result <code>{&quot;record_id&quot;:&quot;demo-001&quot;,&quot;value&quot;:&quot;COBALT-729&quot;}</code>; correct report, no extra call</td></tr><tr><td>Matched tool error</td><td>Replayed call with <code>{&quot;error&quot;:&quot;RECORD_NOT_FOUND&quot;,&quot;record_id&quot;:&quot;demo-001&quot;}</code> and instructed not to retry; accurate report, no repeat call</td></tr><tr><td>JSON Schema</td><td>Actual <code>response_format</code> with <code>strict: true</code>, required integer <code>result</code>, string <code>status</code> enum <code>COBALT</code>, no additional properties; prompt to calculate 7 × 6 returned <code>{&quot;result&quot;:42,&quot;status&quot;:&quot;COBALT&quot;}</code></td></tr><tr><td>Text SSE</td><td>Prompt to calculate 17 × 13 and explain briefly; 71 reasoning and 61 answer chunks, correct 221, normal stop and <code>[DONE]</code></td></tr><tr><td>Streamed tool arguments</td><td>Fresh request for demo-038; nine tool-call deltas assembled to <code>{&quot;record_id&quot;:&quot;demo-038&quot;}</code>; correct function, call ID, <code>tool_calls</code> and <code>[DONE]</code> at requested 1024 output cap</td></tr><tr><td>Conversation replay</td><td>Initial fictional budget $500, Friday deadline; revise budget to $350; correct project name Atlas, $350 and Friday at requested 1024 output cap</td></tr></tbody></table></div>
+<p>Tool definition used a single required string field <code>record_id</code> and description “Retrieve a fictional test record.” The JSON Schema case is preliminary evidence of compatibility, not proof of universal constrained decoding. The direct API tests do not establish an agent client's behavior or reliable tool execution. The filtered streamed-tool capture did not retain usage or timing.</p>
+<h3>Cancellation and recovery</h3>
+<p>Request a long streamed answer: “Write a numbered list of 200 distinct fictional planet names, each with a detailed description.” Set <code>max_tokens=4096</code> and disconnect the client after two seconds. In the measured run, curl timed out after 2,000 ms with 26,771 bytes received. The server logged cancellation and then released the same slot 20.957 ms later. This interval starts at the logged cancellation, not at the instant of client disconnect. A subsequent fresh prompt, “What is 19 multiplied by 7? Answer with the number only.”, returned <code>133</code> with HTTP 200 and normal stop; 1.446 s engine time. One successful recovery is not proof of repeated or concurrent reliability.</p>
+<h2>5. Long-context retrieval</h2>
+<p>Reproduce the two synthetic inputs using standard Python; submit the resulting string as a single user message with <code>max_tokens=4096</code> and <code>stream=false</code>.</p>
+<pre style="overflow:auto;white-space:pre;padding:16px;border:1px solid var(--border);border-radius:8px;background:var(--page)"><code>def retrieval_prompt(n, targets):
+    records = [
+        f&quot;Record {i:04d}: routine inventory inspection completed without discrepancies.&quot;
+        for i in range(n)
+    ]
+    for i, code in targets.items():
+        records[i] = f&quot;Record {i:04d}: verification code {code}.&quot;
+    ids = list(targets)
+    question = f&quot;Report the verification codes for records {ids[0]:04d}, {ids[1]:04d} and {ids[2]:04d}.&quot;
+    return &quot;\n&quot;.join(records) + &quot;\n\n&quot; + question
+
+prompt_15k = retrieval_prompt(1000, {10: &quot;AMBER-482&quot;, 500: &quot;COBALT-729&quot;, 990: &quot;JADE-163&quot;})
+prompt_23k = retrieval_prompt(1550, {15: &quot;ONYX-817&quot;, 775: &quot;RUBY-364&quot;, 1535: &quot;IVORY-592&quot;})</code></pre>
+<div class="table-wrap"><table><thead><tr><th>Input tokens</th><th>New prompt tokens</th><th>Prompt time (s)</th><th>Prompt t/s</th><th>Generation tokens</th><th>Generation t/s</th><th>Total engine time (s)</th><th>Exact matches</th></tr></thead><tbody><tr><td>15,083</td><td>15,041</td><td>23.646</td><td>636.09</td><td>149</td><td>38.84</td><td>27.456</td><td>3/3</td></tr><tr><td>23,333</td><td>23,291</td><td>39.360</td><td>591.75</td><td>146</td><td>32.44</td><td>43.830</td><td>3/3</td></tr></tbody></table></div>
+<p>Both runs returned all three exact codes. The longer input coincided with slower generation. Repeated homogeneous distractors and two single trials make these weak evidence for real-world long-context reasoning. Configured context was 32,768; the full window was not tested. Timings are engine-reported prompt plus generation time, not end-to-end latency.</p>
+<h2>6. Open questions</h2>
+<ul><li>Repeat the coding experiments with fixed seeds, varied workloads and independently graded outcomes; compare time to correct completion rather than just tokens/s.</li><li>Test realistic context with competing facts, multi-hop tasks and equal-length FP16 versus Q8 runs.</li><li>Validate actual client behavior in an isolated agent harness, including provider switching, cancellation, history continuity, and sufficient output allowance. Infinitary integration did not run because a suitable isolated launcher could not be verified. No production or automatic fallback claim is made.</li><li>Test competing GPU workloads separately and establish reproducible memory headroom before persistent deployment.</li></ul>
+<p>These are first-hand bench observations from one system, not claims of frontier equivalence or a universal model ranking.</p>
+<h2>Related note</h2><p><a href="bonsai-reasoning-budget.html">Read the main experiment and its motivation</a>.</p>
+<a class="back" href="../#index">Back to research notes</a>
+</article>
+</main>
+<footer class="footer"><span>Nuvano Lab Notes</span><span>No reader accounts, mailing list or comments. Aggregate analytics only.</span></footer>
+</div>
+<script src="../analytics.js" defer></script>
+</body>
+</html>

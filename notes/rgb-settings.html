@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="index,follow">
+<meta name="description" content="Four tested devices expose different kinds of lighting control. Changing a saved setting is not the same as rendering live LED frames.">
+<title>Why changing an RGB setting isn't the same as controlling an LED | Nuvano Lab Notes</title>
+<link rel="canonical" href="https://nuvano.github.io/lab-notes/notes/rgb-settings.html">
+<link rel="alternate" type="application/rss+xml" title="Nuvano Lab Notes RSS" href="../feed.xml">
+<link rel="alternate" type="text/markdown" href="rgb-settings.md">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body id="top" class="article-page">
+<div class="wrap">
+<nav class="nav" aria-label="Main navigation"><a class="brand" href="../"><span class="monogram" aria-hidden="true">N</span>Nuvano Lab Notes</a><div class="navlinks"><a href="../#index">Notes</a><a href="../#method">About</a></div></nav>
+<main>
+<div class="article-links"><a href="../#index">All research notes</a><a href="rgb-settings.md">Markdown version</a></div>
+<article class="note" id="rgb-settings" aria-labelledby="rgb-settings-title">
+<header><p class="kicker">RGB · comparative bench observations · 30 Nov 2026</p><h1 id="rgb-settings-title">Why changing an RGB setting isn't the same as controlling an LED</h1><p class="summary">Four tested devices expose different kinds of lighting control. Changing a saved setting is not the same as rendering live LED frames.</p></header>
+<p>A mouse, microphone, memory module and case fan can all display the same colour. From the outside, their RGB systems look interchangeable. Trying to control those lights from Linux reveals that they can be fundamentally different.</p>
+<p>The important question is not simply whether a device changes colour when commanded. It is <strong>what the command actually changes</strong>.</p>
+<h2>Four devices, four routes to colour</h2>
+<p><strong>Case and cooler lighting — MSI PRO B850-V EVO WIFI.</strong> Two rows in a 290-byte USB HID feature report corresponded physically to the case-fan lighting and CPU-cooler lighting. Separate solid colours, brightness levels and native effects were observed. The report's save flag was kept at zero. That supports a practical, bounded runtime lighting path for these zones; it does not establish cold-power persistence or individual LED addressability.</p>
+<p><strong>Memory lighting — TeamGroup T-FORCE DELTA RGB DDR5.</strong> Two ENE RGB controllers were identified separately from the modules' SPD devices. Direct colour-buffer control produced independent red and blue lighting, synchronized green, and visibly dimmer green. The original state was restored. This is closer to the capability normally wanted from RGB animation software, although safe sustained update rates and cold-power persistence still require qualification.</p>
+<p><strong>Mouse — AJAZZ AJ52.</strong> A known 154-byte configuration feature report successfully changed the lighting. The selected colour survived loss of USB power. That observation distinguishes the tested path from a purely volatile lighting frame, even though it does not identify the storage technology or the number of physical memory writes involved.</p>
+<p><strong>Microphone — Maono DGM20, internal DM20 model.</strong> A USB command could change the native lighting mode, but arbitrary per-LED RGB values were not demonstrated. The microphone also accepted a brightness value without visibly dimming in one test. Examining related firmware suggested that native effects do not all use the brightness parameter in the same way.</p>
+<p>These are results for the specific tested hardware, not universal claims about every product in each category.</p>
+<h2>Configuration versus live rendering</h2>
+<p>A useful mental model separates three kinds of state:</p>
+<ul><li><strong>Saved configuration:</strong> what the device may remember after power is removed.</li><li><strong>Live configuration:</strong> the active mode, colour, brightness or effect that the device's firmware uses.</li><li><strong>Rendered output:</strong> the actual light emitted by the LEDs at a particular instant.</li></ul>
+<p>These states are related, but need not match. A setting can select an internal animation without giving the host control over individual frames. A device may acknowledge a register write before its renderer uses the value. A configuration change may be written to nonvolatile memory immediately, later, or not at all; the timing must be investigated rather than assumed.</p>
+<p>For a slowly changing desktop theme, selecting a supported native colour can be entirely adequate. For music-reactive lighting, the host needs a qualified way to update colour or intensity quickly and repeatedly. Sending a configuration write on every beat is a poor substitute if that path may repeatedly program persistent memory.</p>
+<p>In the AJ52 experiment, a conservative theme-following policy deliberately avoids rapid writes and selects the nearest supported colour. That achieves useful synchronization without pretending the hardware is a live LED renderer.</p>
+<h2>How to evaluate a lighting interface</h2>
+<p>Instead of a single pass/fail question — “did the RGB change?” — evaluate the following independently:</p>
+<ol><li><strong>Transport:</strong> Did the correct device acknowledge the command?</li><li><strong>Readback:</strong> Does the device report the intended active value?</li><li><strong>Physical effect:</strong> Did the intended light actually change?</li><li><strong>Granularity:</strong> Does the command control the whole device, a zone, an individual LED, or an effect preset?</li><li><strong>Persistence:</strong> Is the change retained after power loss, and is an explicit save available?</li><li><strong>Timing and safety:</strong> Can updates occur repeatedly at the required rate without errors or unqualified persistent writes?</li></ol>
+<p>Each device may have different answers. A successful test at one layer is not proof of success at the others.</p>
+<p>The broader lesson is applicable beyond RGB: <strong>an interface that changes a setting is not necessarily an interface that controls its physical output in real time.</strong></p>
+<h2>References</h2>
+<ul class="sources"><li><a rel="noreferrer" href="aj52.html">AJAZZ AJ52: RGB settings persist across unplugging</a> — related bench note.</li><li><a rel="noreferrer" href="ene.html">TeamGroup DDR5: identifying two ENE RGB controllers</a> — identification and direct colour experiments.</li><li><a rel="noreferrer" href="msi.html">MSI B850-V EVO WIFI: independent fan lighting on Linux</a> — zone mapping and report structure.</li><li><a rel="noreferrer" href="https://github.com/CalcProgrammer1/OpenRGB/blob/master/Controllers/ENESMBusController/ENESMBusController.cpp">OpenRGB ENE SMBus controller implementation</a> — public driver implementation.</li><li><a rel="noreferrer" href="https://faq.maono.com/docs/DGM20-FAQs">Maono DGM20 FAQ and user guide</a> — documented physical lighting controls.</li></ul>
+<p><em>Research assisted by AI; physical observations and limitations are distinguished from offline analysis.</em></p>
+<a class="back" href="../#index">Back to research notes</a>
+</article>
+</main>
+<footer class="footer"><span>Nuvano Lab Notes</span><span>No reader accounts, mailing list or comments. Aggregate analytics only.</span></footer>
+</div>
+<script src="../analytics.js" defer></script>
+</body>
+</html>
