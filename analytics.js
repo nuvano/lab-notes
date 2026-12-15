@@ -12,6 +12,8 @@
 
   const endpoint = "https://nuvano-lab-notes.goatcounter.com/count";
   const titles = {
+    "bonsai-reasoning-budget": "Bonsai reasoning budget",
+    "bonsai-reproducibility": "Bonsai reproducibility",
     "passing-test": "When a passing test isn't a working feature",
     "rgb-real-time": "Real-time RGB control",
     "rgb-settings": "Changing an RGB setting",
